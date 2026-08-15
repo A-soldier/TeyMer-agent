@@ -1,0 +1,98 @@
+# TeyMer（天冥）配置模板
+# 复制为 config.yaml 后按需修改；$VAR 会自动从环境变量读取。
+
+config_version: 1
+log_level: info
+
+# —— 模型注册（OpenAI 兼容；base_url 可指向 DeepSeek/本地 vLLM 等）——
+models:
+  - name: deepseek-chat
+    display_name: DeepSeek Chat
+    use: langchain_openai:ChatOpenAI
+    model: deepseek-chat
+    api_key: $DEEPSEEK_API_KEY
+    base_url: https://api.deepseek.com
+    context_window: 64000
+    supports_thinking: false
+
+# —— 工具分组与注册 ——
+tool_groups: []
+
+tools: []
+
+# —— 沙箱（4 种 provider，任选其一）——
+#   local: teymer.sandbox.local.local_sandbox_provider:LocalSandboxProvider（默认，无需额外依赖）
+#   docker: teymer.sandbox.remote:DockerSandboxProvider（需 Docker 守护进程）
+#   e2b:    teymer.sandbox.remote:E2BSandboxProvider（需 e2b-code-interpreter + E2B_API_KEY）
+#   aio:    teymer.sandbox.remote:AioSandboxProvider（需 agent-sandbox）
+sandbox:
+  use: teymer.sandbox.local.local_sandbox_provider:LocalSandboxProvider
+  allow_bash: true
+
+# —— 技能 ——
+skills:
+  enabled: true
+  path: skills
+  container_path: /mnt/skills
+  deferred_discovery: false
+
+# —— 长期记忆（3 种后端：sqlite / mem0 / honcho）——
+memory:
+  enabled: true
+  mode: middleware
+  backend: sqlite
+  max_facts: 200
+
+# —— 上下文摘要压缩 ——
+summarization:
+  enabled: true
+  trigger_tokens: 50000
+  trigger_messages: 30
+  keep_recent: 10
+  model: null
+
+# —— 会话标题 ——
+title:
+  enabled: true
+  model: null
+
+# —— token 统计 ——
+token_usage:
+  enabled: true
+
+# —— 上传 ——
+uploads:
+  enabled: true
+  max_file_size_mb: 50
+
+# —— 持久化（仅 sqlite）——
+database:
+  backend: sqlite
+  sqlite_path: .teymer/state.db
+  checkpoint_path: .teymer/checkpoint.db
+
+# —— 定时任务 ——
+scheduler:
+  enabled: false
+  poll_interval_seconds: 15
+
+# —— IM 渠道（仅 Telegram）——
+channels:
+  langgraph_url: http://localhost:8001/api
+  gateway_url: http://localhost:8001
+  telegram:
+    enabled: false
+    bot_token: $TELEGRAM_BOT_TOKEN
+    allowed_users: []
+
+# —— 鉴权 ——
+auth:
+  enabled: true
+  jwt_secret: $AUTH_JWT_SECRET
+
+# —— MCP ——
+mcp:
+  enabled: true
+  servers: {}
+
+max_recursion_limit: 100

@@ -1,0 +1,27 @@
+# TeyMer（天冥）docker-compose
+# 用法：在项目根目录执行  docker compose -f docker/docker-compose.yaml up --build
+services:
+  gateway:
+    build:
+      context: ../backend
+    ports:
+      - "8001:8001"
+    volumes:
+      - ../config.yaml:/app/config.yaml:ro
+      - ../skills:/app/skills:ro
+      - teymer-data:/data
+    environment:
+      - TEYMER_HOME=/data
+
+  frontend:
+    build:
+      context: ../frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_BACKEND_BASE_URL=http://gateway:8001
+    depends_on:
+      - gateway
+
+volumes:
+  teymer-data:
